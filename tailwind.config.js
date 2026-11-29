@@ -1,0 +1,1 @@
+module.exports={darkMode:'class',content:['./app/**/*.tsx','./components/**/*.tsx'],theme:{extend:{colors:{bg:'var(--bg)',card:'var(--card)',ink:'var(--ink)',mute:'var(--mute)',line:'var(--line)',accent:'var(--accent)'},borderRadius:{xl:'14px'}}}}
