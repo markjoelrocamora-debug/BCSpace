@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { supabase, fmt } from '@/lib/supabase'
 import { useMe } from '@/components/AuthGate'
+import PageHeader from '@/components/PageHeader'
 import EditDialog from '@/components/EditDialog'
 const tabs=['All','Pending','Completed','Overdue','Upcoming','Archived']
 const FIELDS=[{k:'title',l:'Title',t:'text',req:1},{k:'due_at',l:'Deadline',t:'datetime'},{k:'priority',l:'Priority',t:'select',o:['low','medium','high']},{k:'description',l:'Description',t:'textarea'},{k:'notes',l:'Notes',t:'textarea'}]
@@ -19,7 +20,7 @@ const now=new Date()
 const show=tasks.filter(t=>tab==='Archived'?t.archived:!t.archived).filter(t=>{const d=done.has(t.id),due=t.due_at&&new Date(t.due_at)
 return tab==='All'||tab==='Archived'||(tab==='Pending'&&!d)||(tab==='Completed'&&d)||(tab==='Overdue'&&!d&&due&&due<now)||(tab==='Upcoming'&&!d&&due&&due>=now)})
 const pc:any={high:'text-red-500',medium:'text-amber-500',low:'text-mute'}
-return <div className="space-y-5"><h1 className="text-2xl font-semibold">Tasks</h1>
+return <div className="space-y-5"><PageHeader title="Tasks" badge="personal" label="Personal · or shared per task"/>
 <form onSubmit={add} className="card grid gap-2 sm:grid-cols-[1fr_auto_auto_auto_auto]">
 <input className="input" required aria-label="Task title" placeholder="Add a task…" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/>
 <input className="input" type="datetime-local" aria-label="Deadline" value={f.due_at} onChange={e=>setF({...f,due_at:e.target.value})}/>

@@ -8,7 +8,7 @@ import QuickAdd from './QuickAdd'
 const groups:any[]=[['Plan',[['/','Today','◎'],['/tasks','Tasks','✓'],['/events','Events','◷'],['/calendar','Calendar','▦']]],
 ['Study',[['/review','Review','✎'],['/notes','Notes','☰'],['/library','Library','❖']]],
 ['Class',[['/announcements','Announcements','◈'],['/activity','Activity','↻']]]]
-const top=[['/search','Search','⌕'],['/notifications','Alerts','●']]
+const top=[['/search','Search','⌕'],['/notifications','Notifications','●']]
 export default function Shell({children}:{children:React.ReactNode}){
 const p=usePathname();const r=useRouter();const {user,profile}=useMe();const [dark,setDark]=useState(false);const [un,setUn]=useState(0)
 const count=async()=>{const {count}=await supabase.from('notifications').select('id',{count:'exact',head:true}).eq('read',false);setUn(count||0)}
@@ -26,7 +26,7 @@ return <div className="md:flex min-h-screen"><a href="#main" className="sr-only 
 <div className="font-semibold text-lg mb-2 px-2">BCSpace</div>
 {[...top,...extra].map(x=>link(x,'flex gap-2 px-3 py-2 rounded-lg text-sm'))}
 {groups.map(g=><div key={g[0]} className="mt-3"><div className="h2 px-3">{g[0]}</div>{g[1].map((x:any)=>link(x,'flex gap-2 px-3 py-2 rounded-lg text-sm'))}</div>)}
-<div className="mt-auto pt-4 space-y-2 text-sm"><div className="px-2 text-mute truncate">{profile?.full_name} · {profile?.role}</div>
+<div className="mt-auto pt-4 space-y-2 text-sm"><div className="px-2"><div className="break-words text-ink">{profile?.full_name}</div><span className="inline-block mt-1 text-[11px] capitalize border border-line rounded-full px-2 py-0.5 text-mute">{profile?.role}</span></div>
 <button onClick={toggle} className="btn-ghost w-full">{dark?'Light':'Dark'} mode</button><button onClick={out} className="btn-ghost w-full">Sign out</button></div></aside>
 <main id="main" tabIndex={-1} className="flex-1 p-4 md:p-8 pb-24 max-w-4xl w-full mx-auto">{children}</main>
 <nav aria-label="Main" className="md:hidden fixed bottom-0 inset-x-0 bg-card border-t border-line flex overflow-x-auto py-2">

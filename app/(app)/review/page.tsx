@@ -2,6 +2,8 @@
 import { useEffect, useState } from 'react'
 import { trackView, supabase, fmt, ensureSubject, loadSubjects } from '@/lib/supabase'
 import { useMe } from '@/components/AuthGate'
+import PageHeader from '@/components/PageHeader'
+import SubjectSelect from '@/components/SubjectSelect'
 import EditDialog from '@/components/EditDialog'
 const EX:any=[{k:'title',l:'Title',t:'text',req:1},{k:'subject',l:'Subject',t:'subject'},{k:'kind',l:'Type',t:'select',o:['exam','quiz','review']},{k:'exam_date',l:'Date & time',t:'datetime'},{k:'concepts',l:'Important concepts',t:'textarea'}]
 import Attach from '@/components/Attach'
@@ -9,26 +11,27 @@ import Flashcards from '@/components/Flashcards'
 const S:any={not_started:'Not started',reviewing:'Reviewing',needs_practice:'Needs practice',understood:'Understood'}
 export default function Review(){
 const {user,profile}=useMe();const [ex,setEx]=useState<any[]>([]);const [tp,setTp]=useState<any[]>([]);const [pg,setPg]=useState<any>({});const [subs,setSubs]=useState<any[]>([])
-const [f,setF]=useState({subject:'',title:'',kind:'exam',exam_date:'',concepts:'',topics:''});const [open,setOpen]=useState<string|null>(null);const [nt,setNt]=useState('');const [editing,setEditing]=useState<any>(null)
+const [f,setF]=useState({subject:'Other / General',title:'',kind:'exam',exam_date:'',concepts:'',topics:''});const [open,setOpen]=useState<string|null>(null);const [nt,setNt]=useState('');const [editing,setEditing]=useState<any>(null)
 const load=async()=>{const [e,t,p,s]=await Promise.all([supabase.from('exams').select('*,subjects(name)').order('exam_date',{nullsFirst:false}),supabase.from('exam_topics').select('*').is('deleted_at',null),supabase.from('topic_progress').select('topic_id,status'),loadSubjects()])
 setEx(e.data||[]);setTp(t.data||[]);setPg(Object.fromEntries((p.data||[]).map((r:any)=>[r.topic_id,r.status])));setSubs(s)}
 useEffect(()=>{load()},[])
-const add=async(e:any)=>{e.preventDefault();const sid=await ensureSubject(f.subject)
+const [showNew,setShowNew]=useState(false)
+const add=async(e:any)=>{e.preventDefault();setShowNew(false);const sid=await ensureSubject(f.subject)
 const {data}=await supabase.from('exams').insert({subject_id:sid,title:f.title,kind:f.kind,exam_date:f.exam_date?new Date(f.exam_date).toISOString():null,concepts:f.concepts}).select().single()
 const L=f.topics.split('\n').map(s=>s.trim()).filter(Boolean);if(data&&L.length)await supabase.from('exam_topics').insert(L.map(title=>({exam_id:data.id,title})))
-setF({subject:'',title:'',kind:'exam',exam_date:'',concepts:'',topics:''});load()}
+setF({subject:'Other / General',title:'',kind:'exam',exam_date:'',concepts:'',topics:''});load()}
 const setSt=async(id:string,status:string)=>{await supabase.from('topic_progress').upsert({user_id:user.id,topic_id:id,status});load()}
 const addT=async(id:string)=>{if(!nt.trim())return;await supabase.from('exam_topics').insert({exam_id:id,title:nt.trim()});setNt('');load()}
 const del=async(id:string)=>{if(confirm('Delete for everyone?')){await supabase.from('exams').update({deleted_at:new Date().toISOString()}).eq('id',id);load()}}
-return <div className="space-y-5"><h1 className="text-2xl font-semibold">Review</h1>
-<form onSubmit={add} className="card space-y-2"><div className="grid gap-2 sm:grid-cols-2">
-<input className="input" list="subs" required placeholder="Subject" value={f.subject} onChange={e=>setF({...f,subject:e.target.value})}/><datalist id="subs">{subs.map(s=><option key={s.id} value={s.name}/>)}</datalist>
+return <div className="space-y-5"><PageHeader title="Review" badge="personal" label="Your progress is personal" newLabel="Exam" open={showNew} onNew={()=>setShowNew(!showNew)}/>
+{showNew&&<form onSubmit={add} className="card space-y-2"><div className="grid gap-2 sm:grid-cols-2">
+<SubjectSelect value={f.subject} onChange={(v:string)=>setF({...f,subject:v})}/>
 <input className="input" required placeholder="Exam / quiz title" value={f.title} onChange={e=>setF({...f,title:e.target.value})}/>
 <select className="input" value={f.kind} onChange={e=>setF({...f,kind:e.target.value})}><option value="exam">Exam</option><option value="quiz">Quiz</option><option value="review">Review</option></select>
 <input className="input" type="datetime-local" value={f.exam_date} onChange={e=>setF({...f,exam_date:e.target.value})}/></div>
 <textarea className="input" rows={2} placeholder="Important concepts" value={f.concepts} onChange={e=>setF({...f,concepts:e.target.value})}/>
 <textarea className="input" rows={3} placeholder="Topics to review — one per line" value={f.topics} onChange={e=>setF({...f,topics:e.target.value})}/>
-<button className="btn">Add</button></form>
+<button className="btn">Add</button></form>}
 <ul className="space-y-2">{ex.map(x=>{const ts=tp.filter(t=>t.exam_id===x.id);const u=ts.filter(t=>pg[t.id]==='understood').length
 return <li key={x.id} className="card"><button className="w-full text-left" onClick={()=>setOpen(open===x.id?null:(trackView('exam',x.id),x.id))}>
 <div className="font-medium">{x.title} <span className="text-xs text-mute">· {x.subjects?.name} · {x.kind}</span></div>

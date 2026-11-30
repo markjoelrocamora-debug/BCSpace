@@ -1,5 +1,6 @@
 'use client'
 import { useEffect, useState } from 'react'
+import SubjectSelect from './SubjectSelect'
 import { supabase, ensureSubject, loadSubjects } from '@/lib/supabase'
 const loc=(iso?:string)=>{if(!iso)return '';const d=new Date(iso);return new Date(d.getTime()-d.getTimezoneOffset()*6e4).toISOString().slice(0,16)}
 export default function EditDialog({table,row,fields,onClose,onSaved}:any){
@@ -14,6 +15,6 @@ return <div className="fixed inset-0 z-40 bg-black/40 grid place-items-center p-
 {fields.map((f:any,i:number)=><label key={f.k} className="block text-xs text-mute">{f.l}
 {f.t==='textarea'?<textarea autoFocus={i===0} className="input mt-1" rows={4} value={v[f.k]} onChange={set(f.k)}/>
 :f.t==='select'?<select className="input mt-1" value={v[f.k]} onChange={set(f.k)}>{f.o.map((o:string)=><option key={o}>{o}</option>)}</select>
-:f.t==='subject'?<><input list="esubs" className="input mt-1" value={v[f.k]} onChange={set(f.k)}/><datalist id="esubs">{subs.map((s:any)=><option key={s.id} value={s.name}/>)}</datalist></>:<input autoFocus={i===0} required={!!f.req} className="input mt-1" type={f.t==='datetime'?'datetime-local':'text'} value={v[f.k]} onChange={set(f.k)}/>}</label>)}
+:f.t==='subject'?<SubjectSelect cls="mt-1" value={v[f.k]} onChange={(x:string)=>setV({...v,[f.k]:x})}/>:<input autoFocus={i===0} required={!!f.req} className="input mt-1" type={f.t==='datetime'?'datetime-local':'text'} value={v[f.k]} onChange={set(f.k)}/>}</label>)}
 {err&&<p role="alert" className="text-xs text-red-500">{err}</p>}
 <div className="flex gap-2 justify-end"><button type="button" className="btn-ghost" onClick={onClose}>Cancel</button><button className="btn" disabled={busy}>{busy?'Saving…':'Save'}</button></div></form></div>}
